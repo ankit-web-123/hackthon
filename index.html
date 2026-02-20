@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareSync | Intelligent Healthcare Scheduling</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS VARIABLES (Handles the Light/Dark Theme Switching) */
+        :root {
+            --primary: #0A192F;
+            --accent: #9D4EDD;
+            --bg-body: #F4F7F9;
+            --bg-card: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --input-bg: #F9FAFB;
+        }
+
+        .dark-theme {
+            --primary: #020617;
+            /* Deeper Navy for Dark Mode */
+            --accent: #b266ff;
+            /* Lighter Purple */
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Navbar & Hero */
+        .navbar {
+            background-color: var(--primary);
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: 0.3s;
+        }
+
+        .logo {
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .theme-toggle {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(10, 25, 47, 0.95) 0%, rgba(17, 34, 64, 0.95) 100%);
+            color: #FFFFFF;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #A0AABF;
+        }
+
+        /* Layout & Cards */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            transition: 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .row-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .row-group .col {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        .accent-btn {
+            background-color: var(--accent);
+            color: #FFFFFF;
+        }
+
+        .accent-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* Table Styling */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--input-bg);
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Badges & Icons */
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            display: inline-block;
+        }
+
+        .blood-badge {
+            background-color: #ef4444;
+            color: white;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .priority-1 {
+            background-color: #EF4444;
+        }
+
+        .priority-2 {
+            background-color: #F97316;
+        }
+
+        .priority-3 {
+            background-color: #EAB308;
+            color: #000;
+        }
+
+        .priority-4 {
+            background-color: #3B82F6;
+        }
+
+        .priority-5 {
+            background-color: #10B981;
+        }
+
+        #notification-area {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: var(--accent);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        /* Chatbot CSS */
+        #chat-widget {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 370px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: #FFFFFF;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .chat-api-bar {
+            display: flex;
+            padding: 8px 10px;
+            background: var(--primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 6px;
+        }
+
+        .chat-api-bar input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 12px;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chat-api-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .chat-api-bar button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .chat-body {
+            height: 300px;
+            padding: 15px;
+            overflow-y: auto;
+            background: var(--bg-body);
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-msg {
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 85%;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .user-msg {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .bot-msg {
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        .chat-footer button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin-left: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            animation: blink 1.4s infinite both;
+            font-size: 18px;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            80%,
+            100% {
+                opacity: 0;
+            }
+
+            40% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body onload="initApp()">
+
+    <nav class="navbar">
+        <div class="logo">Care<span>Sync</span></div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙 Dark Mode</button>
+    </nav>
+
+    <header class="hero">
+        <h1>Intelligent Healthcare Triage</h1>
+        <p>Advanced clinical data integration with real-time slot optimization.</p>
+    </header>
+
+    <div class="container main-grid">
+        <div class="card" id="booking">
+            <h2 style="margin-top: 0; color: var(--accent);">1. Clinical Patient Intake</h2>
+            <form id="booking-form" onsubmit="submitBooking(event)">
+                <div class="form-group"><label>Patient Full Name</label><input type="text" id="name" required
+                        placeholder="e.g. Rahul Sharma"></div>
+
+                <div class="row-group">
+                    <div class="col"><label>Age</label><input type="number" id="age" required min="0" max="120"></div>
+                    <div class="col"><label>Gender</label>
+                        <select id="gender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col"><label>Blood Group</label>
+                        <select id="blood" required>
+                            <option value="Unknown">Unknown</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row-group">
+                    <div class="col"><label>Primary Symptom</label><input type="text" id="condition" required
+                            placeholder="e.g. High Fever, Chest Pain"></div>
+                    <div class="col"><label>Symptom Duration</label><input type="text" id="duration" required
+                            placeholder="e.g. 2 hours, 3 days"></div>
+                </div>
+
+                <div class="form-group"><label>Pre-existing Conditions / Medical History (Optional)</label><input
+                        type="text" id="history" placeholder="e.g. Asthma, Diabetes type 2, None"></div>
+
+                <div class="form-group"><label>Clinical Urgency (Triage Level)</label>
+                    <select id="urgency" required>
+                        <option value="5">Level 5: Routine / General Checkup</option>
+                        <option value="4">Level 4: Mild Discomfort / Stable</option>
+                        <option value="3">Level 3: Moderate Illness / Needs Evaluation</option>
+                        <option value="2">Level 2: Severe Pain / Urgent Care</option>
+                        <option value="1">Level 1: Code Red (Life-Threatening Emergency)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn primary-btn">Save to Local Database</button>
+            </form>
+        </div>
+
+        <div class="card" id="dashboard">
+            <div class="dashboard-header">
+                <h2 style="margin: 0; color: var(--accent);">2. Live OPD Triage Queue</h2>
+                <button class="btn accent-btn" style="width: auto;" onclick="runAITriage()">✨ Run AI Triage
+                    Optimization</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="patients-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Details</th>
+                            <th>Clinical Profile</th>
+                            <th>Triage Assessment</th>
+                            <th>Est. Wait Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <button class="btn"
+                style="background: transparent; border: 1px solid #ef4444; color: #ef4444; margin-top: 20px; width: auto; font-size: 12px;"
+                onclick="clearDatabase()">Clear Database (Reset)</button>
+        </div>
+    </div>
+
+    <div id="chat-widget">
+        <div class="chat-header">🤖 CareSync AI <span style="cursor:pointer; font-size:18px;"
+                onclick="toggleChat()">✖</span></div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg bot-msg">👋 Namaste! Main <strong>CareSync AI</strong> hoon — powered by Google Gemini.
+                Mujhse kuch bhi pucho! 🚀</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Kuch bhi pucho..."
+                onkeypress="if(event.key === 'Enter') sendChat()">
+            <button id="chat-send-btn" onclick="sendChat()">Send</button>
+        </div>
+    </div>
+    <div id="chat-toggle" onclick="toggleChat()">💬 Ask AI</div>
+
+    <div id="notification-area"></div>
+
+    <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 14px;">
+        Built for HackWhack 3.0 | S.B. Jain Institute
+    </div>
+
+    <script>
+        // --- THEME ENGINE ---
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('caresync_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-btn').innerText = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+
+        function initApp() {
+            // Check Theme
+            if (localStorage.getItem('caresync_theme') === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('theme-btn').innerText = '☀️ Light Mode';
+            }
+            // Check Database
+            initDatabase();
+        }
+
+        // --- NOTIFICATIONS ---
+        function showNotification(message) {
+            const area = document.getElementById('notification-area');
+            const toast = document.createElement('div');
+            toast.className = 'toast'; toast.innerText = message;
+            area.appendChild(toast); setTimeout(() => toast.remove(), 3500);
+        }
+
+        // --- DATABASE SETUP ---
+        let patientsDB = [];
+
+        function initDatabase() {
+            const savedData = localStorage.getItem('caresync_db');
+            if (savedData) {
+                patientsDB = JSON.parse(savedData);
+            } else {
+                patientsDB = [
+                    { name: "Suresh Patil", age: 45, gender: "Male", blood: "O+", condition: "Routine Blood Test", duration: "1 day", history: "None", priority: 5, wait: "45 mins" },
+                    { name: "Kavita Rao", age: 28, gender: "Female", blood: "A-", condition: "Fractured Arm", duration: "1 hour", history: "Asthma", priority: 2, wait: "60 mins" }
+                ];
+                saveDatabase();
+            }
+            loadDashboard();
+        }
+
+        function saveDatabase() { localStorage.setItem('caresync_db', JSON.stringify(patientsDB)); }
+
+        function clearDatabase() {
+            localStorage.removeItem('caresync_db'); patientsDB = [];
+            loadDashboard(); showNotification("Database wiped clean.");
+        }
+
+        // --- RENDER DASHBOARD ---
+        function loadDashboard() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            patientsDB.forEach(p => {
+                let badgeText = p.priority === 1 ? "Code Red" : `Level ${p.priority}`;
+                let avatarUrl = `https://ui-avatars.com/api/?name=${p.name.replace(' ', '+')}&background=random&color=fff`;
+
+                // Format Blood Group badge to hide if unknown
+                let bloodBadge = p.blood !== "Unknown" ? `<span class="blood-badge">🩸 ${p.blood}</span>` : '';
+                let historyText = p.history ? `• Hx: ${p.history}` : '• Hx: None';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="patient-info"><img src="${avatarUrl}" class="avatar"><strong>${p.name}</strong></div>
+                            <span class="info-text">${p.age} yrs | ${p.gender}</span>
+                        </td>
+                        <td>
+                            ${bloodBadge}
+                            <span class="info-text"><strong>Symptom:</strong> ${p.condition}</span>
+                            <span class="info-text"><strong>Duration:</strong> ${p.duration}</span>
+                            <span class="info-text" style="color: #ef4444;">${historyText}</span>
+                        </td>
+                        <td><span class="badge priority-${p.priority}">${badgeText}</span></td>
+                        <td style="color: var(--accent); font-weight: bold; font-size: 18px;">${p.wait}</td>
+                    </tr>`;
+            });
+        }
+
+        // --- ADD NEW PATIENT ---
+        function submitBooking(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+
+            patientsDB.push({
+                name: name,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                blood: document.getElementById('blood').value,
+                condition: document.getElementById('condition').value,
+                duration: document.getElementById('duration').value,
+                history: document.getElementById('history').value,
+                priority: parseInt(document.getElementById('urgency').value),
+                wait: (patientsDB.length * 15) + 45 + " mins"
+            });
+
+            saveDatabase();
+            showNotification(`Clinical data for ${name} saved.`);
+            loadDashboard(); document.getElementById('booking-form').reset();
+        }
+
+        // --- THE AI MATH ENGINE ---
+        function runAITriage() {
+            showNotification("Algorithm analyzing vitals, history, and clinical urgency...");
+
+            setTimeout(() => {
+                patientsDB.sort((a, b) => a.priority - b.priority);
+
+                let currentWait = 0;
+                patientsDB.forEach(p => {
+                    if (p.priority === 1) {
+                        p.wait = "0 mins (Immediate)";
+                    } else if (p.priority === 2) {
+                        currentWait += 10; p.wait = currentWait + " mins";
+                    } else {
+                        currentWait += 15; p.wait = currentWait + " mins";
+                    }
+                });
+
+                saveDatabase();
+                loadDashboard();
+                showNotification("Success: Triage schedule dynamically optimized!");
+            }, 800);
+        }
+
+        // --- GEMINI API CONFIG ---
+        const GEMINI_API_KEY = 'AIzaSyCLyRawcxfLl6pjErhRr4bdT1ubPGWjtdw';
+        let chatHistory = [];
+
+        // --- CHATBOT ---
+        function toggleChat() {
+            const chat = document.getElementById('chat-widget');
+            chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function addBotMessage(text) {
+            const body = document.getElementById('chat-body');
+            body.innerHTML += `<div class="chat-msg bot-msg">${text}</div>`;
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function getPatientContext() {
+            if (patientsDB.length === 0) return 'No patients currently in the system.';
+            return patientsDB.map((p, i) =>
+                `${i + 1}. ${p.name} | Age: ${p.age} | Gender: ${p.gender} | Blood: ${p.blood} | Symptom: ${p.condition} | Duration: ${p.duration} | History: ${p.history || 'None'} | Triage Level: ${p.priority} | Wait: ${p.wait}`
+            ).join('\n');
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const body = document.getElementById('chat-body');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Sanitize user input to prevent XSS
+            function sanitize(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // Disable input while waiting for response
+            input.disabled = true;
+            sendBtn.disabled = true;
+            sendBtn.style.opacity = '0.5';
+
+            // Show user message (sanitized)
+            body.innerHTML += `<div class="chat-msg user-msg">${sanitize(message)}</div>`;
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            // Show typing indicator
+            const typingId = 'typing-' + Date.now();
+            body.innerHTML += `<div id="${typingId}" class="chat-msg bot-msg" style="opacity: 0.7;"><div class="typing-dots"><span>●</span><span>●</span><span>●</span></div></div>`;
+            body.scrollTop = body.scrollHeight;
+
+            // Build conversation with system context
+            const systemPrompt = `You are CareSync AI — an intelligent healthcare assistant for a hospital OPD triage system called CareSync. You are helpful, friendly, and knowledgeable in medical topics.
+
+Current Patient Database:
+${getPatientContext()}
+
+Rules:
+- Answer in the same language the user asks in (Hindi, English, Hinglish, etc.)
+- For medical queries, give informative but safe answers. Always recommend consulting a doctor for serious issues.
+- You can reference the patient data above if asked about patients, queue, wait times, etc.
+- Keep answers concise but helpful.
+- You can also answer general non-medical questions.`;
+
+            // Add current message to history
+            chatHistory.push({ role: 'user', parts: [{ text: message }] });
+
+            // Limit chat history to last 20 messages to avoid token overflow
+            if (chatHistory.length > 20) {
+                chatHistory = chatHistory.slice(-20);
+            }
+
+            // Build request body
+            const requestBody = {
+                system_instruction: { parts: [{ text: systemPrompt }] },
+                contents: chatHistory
+            };
+
+            try {
+                const response = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GEMINI_API_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    }
+                );
+
+                const data = await response.json();
+
+                // Remove typing indicator
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+
+                if (data.error) {
+                    addBotMessage(`❌ API Error: ${data.error.message}`);
+                    chatHistory.pop();
+                    return;
+                }
+
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, koi response nahi aaya. Try again!';
+
+                // Add to history
+                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+                // Format and display reply (basic markdown: bold, newlines)
+                const formattedReply = reply
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+
+                addBotMessage(formattedReply);
+
+            } catch (error) {
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                addBotMessage(`❌ Connection error: ${error.message}. Check your internet connection.`);
+                chatHistory.pop();
+            } finally {
+                // Re-enable input
+                input.disabled = false;
+                sendBtn.disabled = false;
+                sendBtn.style.opacity = '1';
+                input.focus();
+            }
+        }
+    </script>
+</body>
+
+</html>
